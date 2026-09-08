@@ -34,3 +34,12 @@ This project was built as part of my frontend learning journey to practice core 
 
 🙌 Author :- Deep
 Built with ❤️ while learning JavaScript.
+
+---
+
+## 📱 GainTrack mobile app
+
+This repo also contains **GainTrack**, a separate React Native (Expo) mobile app for
+tracking daily workouts, diet, study, and sleep discipline with a contribution-heatmap
+style progress view. See [`gaintrack/README.md`](./gaintrack/README.md) for setup and
+build instructions.

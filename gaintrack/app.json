@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "GainTrack",
+    "slug": "gaintrack",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "gaintrack",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#6a3de8"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gaintrack.app"
+    },
+    "android": {
+      "package": "com.gaintrack.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6a3de8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#6a3de8"
+        }
+      ]
+    ]
+  }
+}

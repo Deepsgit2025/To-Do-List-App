@@ -9,7 +9,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import Card from '../components/Card';
 import { SettingsToggleRow, SettingsLinkRow } from '../components/SettingsRow';
 import { SettingsStackParamList } from '../navigation/types';
-import { requestNotificationPermissions, rescheduleNotifications } from '../notifications';
+import { requestNotificationPermissions, rescheduleNotifications, openExactAlarmSettings } from '../notifications';
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'SettingsHome'>;
 
@@ -74,6 +74,15 @@ export default function SettingsScreen({ navigation }: Props) {
         </Card>
 
         <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>Notifications</Text>
+        {Platform.OS === 'android' && (
+          <Card style={styles.card}>
+            <SettingsLinkRow
+              label="Enable full-screen alarms"
+              subtitle="Android system setting — required for reminders to ring full-screen"
+              onPress={() => openExactAlarmSettings()}
+            />
+          </Card>
+        )}
         <Card style={styles.card}>
           <SettingsToggleRow
             label="Workout Set 1 reminder"

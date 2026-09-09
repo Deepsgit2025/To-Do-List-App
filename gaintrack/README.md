@@ -15,6 +15,9 @@ progress.
   weight-over-time line chart, and summary stats.
 - **Settings** — edit the daily schedule, exercises, and meals; toggle local
   notifications per category; dark mode; reset all data.
+- **Full-screen alarms** — workout/meal/sleep reminders fire as alarm-style,
+  full-screen notifications (3-second in-app overlay, vibration, alarm channel sound),
+  not just a quiet banner. Android only; requires a native build (see below).
 
 All data is stored locally on-device (AsyncStorage via a persisted Zustand store) —
 there is no backend, login, or network access required to use the app.
@@ -25,7 +28,7 @@ there is no backend, login, or network access required to use the app.
 - `@react-navigation` (bottom tabs + native stack)
 - Zustand (`persist` middleware backed by `@react-native-async-storage/async-storage`)
 - `react-native-svg` for the heatmap and weight chart (no web-only chart libraries)
-- `expo-notifications` for local, repeating daily reminders
+- `@notifee/react-native` for local, repeating, full-screen alarm-style reminders
 - `date-fns` for date handling
 - `@expo/vector-icons` (Ionicons) and `expo-haptics`
 
@@ -34,11 +37,16 @@ there is no backend, login, or network access required to use the app.
 ```bash
 cd gaintrack
 npm install
-npx expo start
+npx expo start --web
 ```
 
-Scan the QR code with Expo Go (Android/iOS), or press `a` / `i` in the terminal to open
-an emulator/simulator.
+The `--web` build runs in any browser, no accounts or native build needed — good for
+checking layout/flows quickly. **Expo Go will not work for the Android/iOS app**: since
+`@notifee/react-native` is a native module not included in Expo Go, `npx expo start`
+without `--web` requires either an EAS-built [development client](https://docs.expo.dev/develop/development-builds/introduction/)
+(`eas build --profile development`) or a local native build (see below) — plain `expo
+start` + scanning with the Expo Go app will fail with a "native module not found" error
+once you touch a screen that schedules a reminder.
 
 ## Building an installable APK
 
@@ -70,7 +78,8 @@ gaintrack/
     navigation/              bottom tab + settings stack navigators
     screens/                 one file per screen
     components/              heatmap, weight chart, progress ring, shared UI
-    notifications/            expo-notifications scheduling helpers
+    notifications/            notifee full-screen alarm scheduling helpers
+    alarms/AlarmOverlay.tsx   in-app 3-second full-screen alarm UI
     theme/                    light/dark palettes + ThemeProvider
     utils/date.ts             date-fns helpers
 ```

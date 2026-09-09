@@ -22,12 +22,17 @@ export default function SettingsScreen({ navigation }: Props) {
 
   const onToggleNotification = async (key: keyof typeof settings.notifications, value: boolean) => {
     updateNotificationSettings({ [key]: value } as Partial<typeof settings.notifications>);
-    const granted = await requestNotificationPermissions();
-    if (granted) {
-      await rescheduleNotifications({
-        ...settings,
-        notifications: { ...settings.notifications, [key]: value },
-      });
+    if (Platform.OS === 'web') return;
+    try {
+      const granted = await requestNotificationPermissions();
+      if (granted) {
+        await rescheduleNotifications({
+          ...settings,
+          notifications: { ...settings.notifications, [key]: value },
+        });
+      }
+    } catch {
+      // Notifications are best-effort; ignore platforms/contexts that reject them.
     }
   };
 

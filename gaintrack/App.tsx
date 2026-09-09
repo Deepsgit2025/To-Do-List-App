@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -18,11 +19,15 @@ export default function App() {
   }, [hasHydrated, ensureTodayLog]);
 
   useEffect(() => {
-    if (!hasHydrated) return;
+    if (!hasHydrated || Platform.OS === 'web') return;
     (async () => {
-      const granted = await requestNotificationPermissions();
-      if (granted) {
-        await rescheduleNotifications(settings);
+      try {
+        const granted = await requestNotificationPermissions();
+        if (granted) {
+          await rescheduleNotifications(settings);
+        }
+      } catch {
+        // Notifications are best-effort; ignore platforms/contexts that reject them.
       }
     })();
     // Only re-run when hydration completes; per-setting rescheduling is

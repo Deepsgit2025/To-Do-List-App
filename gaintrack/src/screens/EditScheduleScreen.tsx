@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useGainTrackStore } from '../store/useStore';
@@ -32,9 +32,14 @@ export default function EditScheduleScreen() {
     if (notifKey) {
       const nextNotifications = { ...settings.notifications, [notifKey]: time };
       updateNotificationSettings({ [notifKey]: time } as Partial<AppSettings['notifications']>);
-      const granted = await requestNotificationPermissions();
-      if (granted) {
-        await rescheduleNotifications({ ...settings, notifications: nextNotifications });
+      if (Platform.OS === 'web') return;
+      try {
+        const granted = await requestNotificationPermissions();
+        if (granted) {
+          await rescheduleNotifications({ ...settings, notifications: nextNotifications });
+        }
+      } catch {
+        // Notifications are best-effort; ignore platforms/contexts that reject them.
       }
     }
   };

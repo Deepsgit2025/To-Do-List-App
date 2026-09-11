@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,8 +8,9 @@ import { useGainTrackStore } from '../store/useStore';
 import { useTheme } from '../theme/ThemeProvider';
 import Card from '../components/Card';
 import { Exercise, ExerciseSession } from '../types';
+import { announceCountdownDone, announceCountdownStart, announceExercise, announceSessionDone } from '../utils/speech';
 
-function CountdownButton({ seconds }: { seconds: number }) {
+function CountdownButton({ exerciseName, seconds }: { exerciseName: string; seconds: number }) {
   const theme = useTheme();
   const [remaining, setRemaining] = useState<number | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -23,12 +24,14 @@ function CountdownButton({ seconds }: { seconds: number }) {
   const start = () => {
     if (remaining !== null) return;
     setRemaining(seconds);
+    announceCountdownStart(exerciseName, seconds);
     intervalRef.current = setInterval(() => {
       setRemaining((prev) => {
         if (prev === null) return null;
         if (prev <= 1) {
           if (intervalRef.current) clearInterval(intervalRef.current);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          announceCountdownDone();
           return null;
         }
         return prev - 1;
@@ -58,6 +61,14 @@ function ExerciseRow({ exercise }: { exercise: Exercise }) {
   const toggleExercise = useGainTrackStore((s) => s.toggleExercise);
   const updateExerciseLoadNote = useGainTrackStore((s) => s.updateExerciseLoadNote);
 
+  const toggleExpanded = () => {
+    setExpanded((e) => {
+      const next = !e;
+      if (next) announceExercise(exercise);
+      return next;
+    });
+  };
+
   return (
     <View style={[styles.exerciseRow, { borderColor: theme.border }]}>
       <View style={styles.exerciseHeader}>
@@ -68,17 +79,20 @@ function ExerciseRow({ exercise }: { exercise: Exercise }) {
             color={exercise.completedToday ? theme.success : theme.textMuted}
           />
         </Pressable>
-        <Pressable style={styles.exerciseTitleWrap} onPress={() => setExpanded((e) => !e)}>
+        <Pressable style={styles.exerciseTitleWrap} onPress={toggleExpanded}>
           <Text style={[styles.exerciseName, { color: theme.text }]}>{exercise.name}</Text>
           <Text style={[styles.exerciseMeta, { color: theme.textMuted }]}>
             {exercise.sets} x {exercise.reps}
             {exercise.currentLoadNote ? ` · ${exercise.currentLoadNote}` : ''}
           </Text>
         </Pressable>
+        <Pressable onPress={() => announceExercise(exercise)} hitSlop={6}>
+          <Ionicons name="volume-high-outline" size={19} color={theme.primary} />
+        </Pressable>
         <Pressable onPress={() => setEditing(true)} hitSlop={6}>
           <Ionicons name="pencil-outline" size={18} color={theme.textMuted} />
         </Pressable>
-        <Pressable onPress={() => setExpanded((e) => !e)} hitSlop={6}>
+        <Pressable onPress={toggleExpanded} hitSlop={6}>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={theme.textMuted} />
         </Pressable>
       </View>
@@ -91,7 +105,7 @@ function ExerciseRow({ exercise }: { exercise: Exercise }) {
             </Text>
           ))}
           {exercise.isTimeBased && exercise.timeSeconds && (
-            <CountdownButton seconds={exercise.timeSeconds} />
+            <CountdownButton exerciseName={exercise.name} seconds={exercise.timeSeconds} />
           )}
         </View>
       )}
@@ -139,7 +153,8 @@ function SessionCard({
 }) {
   const theme = useTheme();
   const [collapsed, setCollapsed] = useState(false);
-  const exercises = useGainTrackStore((s) => s.exercises.filter((e) => e.sessionId === session));
+  const allExercises = useGainTrackStore((s) => s.exercises);
+  const exercises = useMemo(() => allExercises.filter((e) => e.sessionId === session), [allExercises, session]);
   const markSessionDone = useGainTrackStore((s) => s.markSessionDone);
 
   const doneCount = exercises.filter((e) => e.completedToday).length;
@@ -166,7 +181,10 @@ function SessionCard({
           ))}
           {(session === 'set1' || session === 'set2') && (
             <Pressable
-              onPress={() => markSessionDone(session)}
+              onPress={() => {
+                markSessionDone(session);
+                announceSessionDone(title);
+              }}
               style={[styles.markDoneButton, { backgroundColor: theme.primary }]}
             >
               <Text style={styles.markDoneText}>Mark full session done</Text>
@@ -187,6 +205,7 @@ export default function WorkoutScreen() {
         <SessionCard title="Warm-up" session="warmup" subtitle="Before either session" />
         <SessionCard title="Set 1 — Morning" session="set1" subtitle="Push + Core · 6:00 AM" />
         <SessionCard title="Set 2 — Evening" session="set2" subtitle="Legs + Pull + Core · 6:35 PM" />
+        <SessionCard title="Arms — Biceps & Triceps" session="arms" subtitle="Optional bonus · anytime" />
       </ScrollView>
     </SafeAreaView>
   );

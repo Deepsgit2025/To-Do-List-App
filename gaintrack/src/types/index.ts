@@ -49,7 +49,7 @@ export interface DayLog {
   completionPercent: number;
 }
 
-export type ExerciseSession = 'set1' | 'set2' | 'warmup';
+export type ExerciseSession = 'set1' | 'set2' | 'warmup' | 'arms';
 
 export interface Exercise {
   id: string;

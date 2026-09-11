@@ -223,7 +223,97 @@ export const SET2_EXERCISES: Exercise[] = [
   },
 ];
 
-export const ALL_EXERCISES: Exercise[] = [...WARMUP_EXERCISES, ...SET1_EXERCISES, ...SET2_EXERCISES];
+export const ARMS_EXERCISES: Exercise[] = [
+  {
+    id: 'arms-bottle-bicep-curl',
+    sessionId: 'arms',
+    name: 'Bottle Bicep Curls',
+    sets: 3,
+    reps: '15',
+    instructions: [
+      'Stand tall, a filled bottle in each hand, palms facing forward.',
+      'Keep elbows pinned to your sides, curl both bottles up to shoulder height.',
+      'Squeeze the biceps at the top, then lower slowly with control.',
+    ],
+    completedToday: false,
+    currentLoadNote: '1L bottles',
+  },
+  {
+    id: 'arms-hammer-curl',
+    sessionId: 'arms',
+    name: 'Hammer Curls',
+    sets: 3,
+    reps: '12',
+    instructions: [
+      'Hold a bottle in each hand with a neutral grip, palms facing each other.',
+      'Curl straight up without rotating your wrists.',
+      'Lower slowly back to the starting position.',
+    ],
+    completedToday: false,
+    currentLoadNote: '1L bottles',
+  },
+  {
+    id: 'arms-concentration-curl',
+    sessionId: 'arms',
+    name: 'Seated Concentration Curl',
+    sets: 3,
+    reps: '12 each arm',
+    instructions: [
+      'Sit on a chair, brace the back of your upper arm against your inner thigh.',
+      'Curl the bottle up toward your shoulder, squeezing the bicep.',
+      'Lower with control, complete all reps, then switch arms.',
+    ],
+    completedToday: false,
+    currentLoadNote: '1L bottle',
+  },
+  {
+    id: 'arms-chair-dips',
+    sessionId: 'arms',
+    name: 'Chair Tricep Dips',
+    sets: 3,
+    reps: '12',
+    instructions: [
+      'Sit on the edge of a sturdy chair, hands gripping the edge beside your hips.',
+      'Walk feet forward, straighten legs, and lower your body by bending the elbows.',
+      'Push back up through your palms until arms are straight; keep elbows pointing back.',
+    ],
+    completedToday: false,
+  },
+  {
+    id: 'arms-overhead-extension',
+    sessionId: 'arms',
+    name: 'Overhead Bottle Tricep Extension',
+    sets: 3,
+    reps: '15',
+    instructions: [
+      'Hold one bottle with both hands, arms extended straight overhead.',
+      'Keeping elbows close to your head, lower the bottle behind your head.',
+      'Extend back up to the start, squeezing the triceps at the top.',
+    ],
+    completedToday: false,
+    currentLoadNote: '1.5L bottle',
+  },
+  {
+    id: 'arms-close-grip-pushup',
+    sessionId: 'arms',
+    name: 'Close-Grip Push-Up',
+    sets: 3,
+    reps: '10-12',
+    instructions: [
+      'Get into a push-up position with hands close together under your chest.',
+      'Lower your chest keeping elbows tucked in against your body.',
+      'Push back up, focusing the effort through the triceps.',
+    ],
+    completedToday: false,
+  },
+];
+
+export const ALL_EXERCISES: Exercise[] = [
+  ...WARMUP_EXERCISES,
+  ...SET1_EXERCISES,
+  ...SET2_EXERCISES,
+  ...ARMS_EXERCISES,
+];
 
 export const DEFAULT_MEALS: MealTemplate[] = [
   { id: 'preworkout', mealSlot: 'preworkout', time: '06:30', planned: 'Soaked peanuts + chana, few raisins', estCalories: 120, estProtein: 6 },
